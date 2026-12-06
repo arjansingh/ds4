@@ -1021,7 +1021,12 @@ extern "C" int ds4_gpu_matmul_f16_tensor(ds4_gpu_tensor *out, const void *model_
                 (uint32_t)in_dim, (uint32_t)out_dim, (uint32_t)n_tok);
         return cuda_ok(cudaGetLastError(), "f16 tiny-batch wave launch");
     }
-    if (g_cublas_ready && n_tok > 1) {
+    /* In quality mode, compute small-output F16 projections (the 24-wide HC
+     * mix, in_dim 16384) with matmul_f16_kernel below, as CUDA does. The hipBLAS
+     * path rounds the activations to F16 first; the kernel keeps them in F32. */
+    const bool quality_small_out =
+        g_quality_mode && out_dim <= 32u && in_dim >= 4096u;
+    if (g_cublas_ready && n_tok > 1 && !quality_small_out) {
         const uint64_t xh_count = n_tok * in_dim;
         __half *xh = (__half *)cuda_tmp_alloc(xh_count * sizeof(__half), "f16 gemm activations");
         if (!xh) return 0;
