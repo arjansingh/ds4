@@ -5,6 +5,12 @@
 #include <hip/hip_fp16.h>
 #include <hipcub/hipcub.hpp>
 #include <rocwmma/rocwmma-version.hpp>
+/* Ubuntu's librocwmma-dev 7.1.0 ships rocwmma.hpp without rocwmma/internal/.
+ * Stop here with the cause and a pointer to the doc instead of failing nested
+ * inside rocwmma.hpp. Delete once the Ubuntu package is fixed. */
+#if !__has_include(<rocwmma/internal/accessors.hpp>)
+#error "rocwmma/internal/*.hpp missing (Ubuntu librocwmma-dev ships rocwmma.hpp without them); see docs/STRIX_HALO.md"
+#endif
 #include <rocwmma/rocwmma.hpp>
 #include "ds4_rocm_memory.h"
 

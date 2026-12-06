@@ -31,6 +31,15 @@ Some packaged rocWMMA headers omit `rocwmma/internal/`. If compilation fails
 there, install the complete headers matching your ROCm installation, or use
 the container. Do not mix header versions as a general workaround.
 
+For example, Ubuntu's `librocwmma-dev` 7.1.0 has this problem. rocWMMA is
+header-only, so copy the headers from the tag that matches your ROCm into
+`/usr/local/include`, which the compiler reads before `/usr/include`:
+
+```sh
+git clone --depth 1 --branch rocm-7.1.0 https://github.com/ROCm/rocWMMA.git
+sudo cp -r rocWMMA/library/include/rocwmma /usr/local/include/
+```
+
 ## GPU-visible memory
 
 Check the memory pool reported by `rocminfo`. Some 128 GB configurations expose
